@@ -1,6 +1,6 @@
 # AI 团队管理学：为什么这么设计多 AI 分工？
 
-> 这套方法论脱胎于多模型实战一线（包括卡兹克《毫无保留地分享一下，我是如何让 Claude、GPT 和 Gemini 完美协同的》等社区心法），并在 `Agent Collab` 中进一步泛化到了 **DeepSeek、Kimi、Qwen、GLM、MiniMax、CodeBuddy** 等国产模型与工具生态。
+> 这套方法论沉淀自长期多模型协同实战，并在 `Agent Collab` 中统一泛化到了 **DeepSeek、Kimi、Qwen、GLM、MiniMax、CodeBuddy** 等国产模型与海外主流工具生态。
 
 很多人用不好多 AI，不是工具装不上，而是还停留在**“想找一个全能模型包打天下”**，或者走向另一个极端**“问个小问题也拉 4 个 AI 互相吹捧，又慢又费钱”**。
 
