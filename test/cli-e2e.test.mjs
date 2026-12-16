@@ -142,3 +142,42 @@ test('CLI end-to-end: init -> cast -> run (--detach & wait) -> post -> read -> s
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('CLI doctor --json emits structured remediation for missing CLI commands and missing API keys', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-doc-'));
+  try {
+    fs.writeFileSync(
+      path.join(tmp, 'collab.config.json'),
+      JSON.stringify({
+        version: 1,
+        template: 'code',
+        providers: {
+          'local-codebuddy': { type: 'acp', command: 'nonexistent-codebuddy-bin', agentId: 'codebuddy', args: ['--acp'] },
+          'api-sf': { type: 'openai-compat', baseUrl: 'https://api.siliconflow.cn/v1', apiKey: 'env:MISSING_TEST_KEY' },
+        },
+        seats: [
+          { id: 'codebuddy', name: 'CodeBuddy', provider: 'local-codebuddy', permission: 'write' },
+          { id: 'deepseek', name: 'DeepSeek', provider: 'api-sf', model: 'deepseek-ai/DeepSeek-R1', permission: 'read-only' },
+        ],
+      }),
+      'utf8'
+    );
+
+    const out = await runCli(['doctor', '--json'], { AGENT_COLLAB_DATA_DIR: tmp });
+    const report = JSON.parse(out.stdout);
+    assert.equal(report.prerequisites.node.ok, true);
+
+    const cbSeat = report.seats.find((s) => s.id === 'codebuddy');
+    assert.equal(cbSeat.ok, false);
+    assert.equal(cbSeat.remediation.kind, 'install_cli');
+    assert.equal(cbSeat.remediation.npmPackage, '@tencent-ai/codebuddy-code');
+    assert.match(cbSeat.remediation.chinaMirrorCommand, /registry\.npmmirror\.com/);
+
+    const dsSeat = report.seats.find((s) => s.id === 'deepseek');
+    assert.equal(dsSeat.ok, false);
+    assert.equal(dsSeat.remediation.kind, 'set_api_key');
+    assert.equal(dsSeat.remediation.envKey, 'MISSING_TEST_KEY');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

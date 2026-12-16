@@ -50,7 +50,7 @@ export const acpDriver = {
     if (fs.existsSync(cmd) || resolveExecutableOnPath(cmd)) {
       return { ok: true, version: 'ACP 就绪' };
     }
-    return { ok: false, error: `未找到命令：${cmd}` };
+    return { ok: false, error: `未找到命令：${cmd}（运行 agent-collab doctor 可查看安装与登录指引）` };
   },
 
   async run(job, emit = () => {}) {
@@ -150,7 +150,8 @@ export const acpDriver = {
       }, Math.max(10, timeoutSec) * 1000);
 
       child.on('error', (err) => {
-        finish({ status: 'error', error: `无法启动 ACP 进程 ${cmd}: ${err?.message || err}` });
+        const enoentHint = err?.code === 'ENOENT' ? '（未安装或未加入 PATH，可运行 agent-collab doctor 查看安装指引）' : '';
+        finish({ status: 'error', error: `无法启动 ACP 进程 ${cmd}: ${err?.message || err}${enoentHint}` });
       });
 
       child.stderr.on('data', (buf) => {
@@ -233,7 +234,7 @@ export const acpDriver = {
           await callRpc('initialize', {
             protocolVersion: 1,
             clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false },
-            clientInfo: { name: 'agent-collab', version: '0.1.0' },
+            clientInfo: { name: 'agent-collab', version: '0.2.1' },
           });
 
           const created = await callRpc('session/new', { cwd, mcpServers: [] });

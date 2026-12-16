@@ -12,7 +12,17 @@
       "supportsWrite": true,
       "find": ["dsh"],
       "args": ["--profile", "acp"],
-      "paths": ["~/AppData/Roaming/npm/dsh.cmd", "~/.local/bin/dsh"]
+      "paths": ["~/AppData/Roaming/npm/dsh.cmd", "~/.local/bin/dsh"],
+      "install": {
+        "npm": "@deepseek-ai/dsh",
+        "requiresNodeMajor": 22,
+        "docsUrl": "https://github.com/deepseek-ai/deepseek-harness",
+        "note": "官方开源 DeepSeek Agent CLI（要求 Node.js >= 22）"
+      },
+      "login": {
+        "cmd": "dsh web",
+        "note": "首次启动后在设置页或环境变量中配置 DEEPSEEK_API_KEY"
+      }
     },
     {
       "id": "codebuddy",
@@ -25,7 +35,29 @@
       "supportsWrite": true,
       "find": ["codebuddy", "cbc"],
       "args": ["--acp"],
-      "paths": ["~/AppData/Roaming/npm/codebuddy.cmd", "~/.local/bin/codebuddy"]
+      "paths": ["~/AppData/Roaming/npm/codebuddy.cmd", "~/.local/bin/codebuddy"],
+      "install": {
+        "npm": "@tencent-ai/codebuddy-code",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://www.npmjs.com/package/@tencent-ai/codebuddy-code",
+        "note": "腾讯官方命令行工具，与 WorkBuddy 共享同一账号与积分额度"
+      },
+      "login": {
+        "cmd": "codebuddy",
+        "note": "首次运行会引导浏览器登录，选择与 WorkBuddy 相同的账号即可直接共享额度"
+      },
+      "desktopHints": {
+        "label": "WorkBuddy / CodeBuddy 桌面端",
+        "paths": [
+          "~/AppData/Local/Programs/WorkBuddy",
+          "~/AppData/Local/Programs/CodeBuddy",
+          "/Applications/WorkBuddy.app",
+          "/Applications/CodeBuddy.app",
+          "~/.workbuddy",
+          "~/.codebuddy"
+        ],
+        "reason": "检测到你已安装 WorkBuddy / CodeBuddy，但尚未安装全局命令行 codebuddy；补装并用同一账号登录后可直接复用现有额度，无需另买 API Key"
+      }
     },
     {
       "id": "qwen",
@@ -38,7 +70,22 @@
       "supportsWrite": true,
       "find": ["qwen"],
       "args": ["--acp"],
-      "paths": ["~/AppData/Roaming/npm/qwen.cmd", "~/.local/bin/qwen"]
+      "paths": ["~/AppData/Roaming/npm/qwen.cmd", "~/.local/bin/qwen"],
+      "install": {
+        "npm": "@qwen-code/qwen-code@latest",
+        "requiresNodeMajor": 22,
+        "docsUrl": "https://github.com/QwenLM/qwen-code",
+        "note": "通义千问官方命令行工具（要求 Node.js >= 22）"
+      },
+      "login": {
+        "cmd": "qwen",
+        "note": "首次运行按提示登录通义账号或配置阿里云百炼 API Key"
+      },
+      "desktopHints": {
+        "label": "Qwen Code 配置目录",
+        "paths": ["~/.qwen"],
+        "reason": "检测到本机存在 ~/.qwen 目录，但未找到全局命令 qwen；补装官方 Qwen Code CLI 即可直接接入"
+      }
     },
     {
       "id": "kimi",
@@ -51,7 +98,22 @@
       "supportsWrite": true,
       "find": ["kimi"],
       "args": ["acp"],
-      "paths": ["~/AppData/Roaming/npm/kimi.cmd", "~/.local/bin/kimi"]
+      "paths": ["~/AppData/Roaming/npm/kimi.cmd", "~/.local/bin/kimi"],
+      "install": {
+        "npm": "@moonshot-ai/kimi-code@latest",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://code.kimi.com/",
+        "note": "月之暗面官方 Kimi Code 命令行工具"
+      },
+      "login": {
+        "cmd": "kimi",
+        "note": "首次运行按提示登录 Kimi 账号或配置 MOONSHOT_API_KEY"
+      },
+      "desktopHints": {
+        "label": "Kimi Code 配置目录",
+        "paths": ["~/.kimi"],
+        "reason": "检测到本机存在 ~/.kimi 目录，但未找到全局命令 kimi；补装官方 Kimi Code CLI 即可直接接入"
+      }
     },
     {
       "id": "minimax",
@@ -64,7 +126,17 @@
       "supportsWrite": true,
       "find": ["mcode"],
       "args": ["acp"],
-      "paths": ["~/AppData/Roaming/npm/mcode.cmd", "~/.local/bin/mcode"]
+      "paths": ["~/AppData/Roaming/npm/mcode.cmd", "~/.local/bin/mcode"],
+      "install": {
+        "npm": "@minimax-ai/code",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://platform.minimaxi.com/",
+        "note": "MiniMax 官方命令行工具（安装后提供 mcode 命令）"
+      },
+      "login": {
+        "cmd": "mcode",
+        "note": "首次运行按提示完成 MiniMax 登录或 API Key 配置"
+      }
     },
     {
       "id": "zcode",
@@ -78,7 +150,14 @@
       "supportsWrite": true,
       "find": ["zcode"],
       "args": ["{prompt}"],
-      "paths": ["~/AppData/Local/Programs/ZCode/resources/glm/zcode.cjs", "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs"]
+      "paths": ["~/AppData/Local/Programs/ZCode/resources/glm/zcode.cjs", "/Applications/ZCode.app/Contents/Resources/glm/zcode.cjs"],
+      "install": {
+        "docsUrl": "https://docs.bigmodel.cn/",
+        "note": "随智谱 ZCode 桌面端附带；若不想装桌面端，也可以直接用智谱 API Key（ZHIPU_API_KEY）免安装接入"
+      },
+      "login": {
+        "note": "在 ZCode 桌面端登录智谱账号即可"
+      }
     },
     {
       "id": "codex",
@@ -91,7 +170,22 @@
       "avatar": "bot",
       "supportsWrite": true,
       "find": ["codex"],
-      "paths": ["~/AppData/Roaming/npm/codex.cmd", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"]
+      "paths": ["~/AppData/Roaming/npm/codex.cmd", "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"],
+      "install": {
+        "npm": "@openai/codex",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://github.com/openai/codex",
+        "note": "OpenAI 官方 Codex CLI，适合重工程开发与严格代码审查"
+      },
+      "login": {
+        "cmd": "codex login",
+        "note": "运行后在浏览器完成 ChatGPT / OpenAI 账号登录"
+      },
+      "desktopHints": {
+        "label": "Codex / ChatGPT 环境",
+        "paths": ["~/.codex", "/Applications/ChatGPT.app"],
+        "reason": "检测到本机存在 Codex / ChatGPT 环境，但未找到全局命令 codex；补装官方 Codex CLI 并登录后即可直接接入"
+      }
     },
     {
       "id": "claude",
@@ -104,7 +198,22 @@
       "avatar": "owl",
       "supportsWrite": true,
       "find": ["claude"],
-      "paths": ["~/.local/bin/claude.exe", "~/.local/bin/claude", "~/AppData/Roaming/npm/claude.cmd"]
+      "paths": ["~/.local/bin/claude.exe", "~/.local/bin/claude", "~/AppData/Roaming/npm/claude.cmd"],
+      "install": {
+        "npm": "@anthropic-ai/claude-code",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://docs.anthropic.com/en/docs/claude-code/overview",
+        "note": "Anthropic 官方 Claude Code CLI，适合方案规划与高审美前端"
+      },
+      "login": {
+        "cmd": "claude",
+        "note": "首次运行按提示在浏览器完成 Anthropic 账号登录"
+      },
+      "desktopHints": {
+        "label": "Claude 配置目录",
+        "paths": ["~/.claude"],
+        "reason": "检测到本机存在 ~/.claude 目录，但未找到全局命令 claude；补装官方 Claude Code CLI 即可直接接入"
+      }
     },
     {
       "id": "gemini",
@@ -117,7 +226,17 @@
       "supportsWrite": true,
       "find": ["gemini"],
       "args": ["--acp"],
-      "paths": ["~/AppData/Roaming/npm/gemini.cmd"]
+      "paths": ["~/AppData/Roaming/npm/gemini.cmd"],
+      "install": {
+        "npm": "@google/gemini-cli",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://github.com/google-gemini/gemini-cli",
+        "note": "Google 官方 Gemini CLI"
+      },
+      "login": {
+        "cmd": "gemini",
+        "note": "首次运行按提示登录 Google 账号或配置 GEMINI_API_KEY"
+      }
     },
     {
       "id": "antigravity",
@@ -130,7 +249,14 @@
       "avatar": "spark",
       "supportsWrite": true,
       "find": ["agy"],
-      "paths": ["~/AppData/Local/Programs/Antigravity/resources/app/bin/agy.cmd", "~/.local/bin/agy.exe"]
+      "paths": ["~/AppData/Local/Programs/Antigravity/resources/app/bin/agy.cmd", "~/.local/bin/agy.exe"],
+      "install": {
+        "docsUrl": "https://antigravity.google/",
+        "note": "随 Google Antigravity 桌面端自动安装（安装后附带 agy 命令）"
+      },
+      "login": {
+        "note": "在 Antigravity 桌面端登录即可"
+      }
     },
     {
       "id": "grok",
@@ -143,7 +269,15 @@
       "supportsWrite": false,
       "find": ["grok"],
       "args": ["agent", "stdio"],
-      "paths": ["~/AppData/Roaming/npm/grok.cmd", "~/.local/bin/grok.exe"]
+      "paths": ["~/AppData/Roaming/npm/grok.cmd", "~/.local/bin/grok.exe"],
+      "install": {
+        "docsUrl": "https://docs.x.ai/",
+        "note": "参考 xAI 官方文档安装 Grok CLI（支持 ACP 模式 grok agent stdio）"
+      },
+      "login": {
+        "cmd": "grok",
+        "note": "首次运行按提示登录 xAI 账号或配置 XAI_API_KEY"
+      }
     },
     {
       "id": "opencode",
@@ -156,7 +290,17 @@
       "supportsWrite": true,
       "find": ["opencode"],
       "args": ["acp"],
-      "paths": ["~/AppData/Roaming/npm/opencode.cmd", "~/.local/bin/opencode"]
+      "paths": ["~/AppData/Roaming/npm/opencode.cmd", "~/.local/bin/opencode"],
+      "install": {
+        "npm": "@opencode/cli",
+        "requiresNodeMajor": 20,
+        "docsUrl": "https://opencode.ai/",
+        "note": "开源终端 AI 编程代理，支持多种国产与海外模型"
+      },
+      "login": {
+        "cmd": "opencode",
+        "note": "首次运行按界面引导选择模型服务商并填写 Key"
+      }
     },
     {
       "id": "hermes",
@@ -169,7 +313,15 @@
       "supportsWrite": true,
       "find": ["hermes"],
       "args": ["acp"],
-      "paths": ["~/.local/bin/hermes"]
+      "paths": ["~/.local/bin/hermes"],
+      "install": {
+        "docsUrl": "https://github.com/NousResearch/hermes-agent",
+        "note": "参考 Nous Research 官方文档安装 Hermes Agent（支持 pipx install hermes-agent）"
+      },
+      "login": {
+        "cmd": "hermes setup",
+        "note": "安装后运行 hermes setup 完成模型与密钥初始化"
+      }
     }
   ]
 }

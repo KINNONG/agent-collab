@@ -9,6 +9,13 @@ import { loadConfig, saveConfig } from '../runtime/config.mjs';
 import { loadLocalEnv, redactSecrets, saveLocalEnv } from '../runtime/paths.mjs';
 import { appendRoomEvent, readRoomEvents, saveJobState, readJobState } from '../runtime/room-store.mjs';
 import { generateTeamRules, RULES_END_MARKER, RULES_START_MARKER, upsertRulesIntoFile } from '../runtime/rules-gen.mjs';
+import {
+  buildInstallRecipe,
+  buildSeatRemediation,
+  checkPrerequisites,
+  loadAgentRegistry,
+  scanEnvironment,
+} from '../runtime/scanner.mjs';
 import { buildSceneSystemPrompt, loadScenes } from '../runtime/scenes.mjs';
 
 test('redactSecrets masks generic tokens, local .env secrets (including quotes/backslashes), and job/event metadata', () => {
@@ -170,4 +177,82 @@ test('buildAutoCastTeam single-vendor key notice and parseCliArgs boolean --blin
   const parsed = parseCliArgs(['run', 'deepseek', '--blind=false', '--json=true']);
   assert.equal(parsed.flags.blind, false);
   assert.equal(parsed.flags.json, true);
+});
+
+test('missing-command guidance: registry recipes, prerequisites, desktop companion detection, and doctor remediation', () => {
+  const registry = loadAgentRegistry();
+  for (const agent of registry.agents) {
+    assert.ok(agent.install?.docsUrl, `agent ${agent.id} must declare install.docsUrl`);
+    assert.ok(agent.install?.note, `agent ${agent.id} must declare install.note`);
+  }
+
+  const dshDef = registry.agents.find((a) => a.id === 'dsh');
+  const dshOnNode20 = buildInstallRecipe(dshDef, { nodeMajor: 20, hasNpm: true });
+  assert.equal(dshOnNode20.command, 'npm install -g @deepseek-ai/dsh');
+  assert.match(dshOnNode20.chinaMirrorCommand, /registry\.npmmirror\.com/);
+  assert.equal(dshOnNode20.nodeTooOld, true);
+
+  const dshOnNode22 = buildInstallRecipe(dshDef, { nodeMajor: 22, hasNpm: false });
+  assert.equal(dshOnNode22.nodeTooOld, false);
+  assert.equal(dshOnNode22.needsNpm, true);
+
+  const badPrereq = checkPrerequisites({ nodeVersion: 'v18.19.0', hasNpm: false, hasGit: false, disableFsProbe: true });
+  assert.equal(badPrereq.node.ok, false);
+  assert.equal(badPrereq.npm.ok, false);
+  assert.equal(badPrereq.git.optional, true);
+
+  const goodPrereq = checkPrerequisites({ nodeVersion: 'v22.20.0', hasNpm: true, hasGit: true, disableFsProbe: true });
+  assert.equal(goodPrereq.node.ok, true);
+  assert.equal(goodPrereq.npm.ok, true);
+
+  // Simulated desktop WorkBuddy installation without codebuddy CLI must emit companionHints
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-home-'));
+  try {
+    fs.mkdirSync(path.join(tmpHome, 'AppData', 'Local', 'Programs', 'WorkBuddy'), { recursive: true });
+    const scanRes = scanEnvironment({
+      dataDir: tmpHome,
+      homeDir: tmpHome,
+      envPath: '',
+      localEnv: {},
+      procEnv: {},
+      nodeVersion: 'v22.20.0',
+      hasNpm: true,
+    });
+    const wbHint = scanRes.companionHints.find((h) => h.agentId === 'codebuddy');
+    assert.ok(wbHint, 'expected WorkBuddy desktop hint when codebuddy CLI is missing');
+    assert.equal(wbHint.installRecipe.npmPackage, '@tencent-ai/codebuddy-code');
+    assert.equal(wbHint.installRecipe.command, 'npm install -g @tencent-ai/codebuddy-code');
+    assert.equal(wbHint.installRecipe.login.cmd, 'codebuddy');
+    assert.ok(scanRes.zeroInstallAlternative.includes('API Key'));
+
+    // Seat remediation covers missing CLI, auth login, and missing API key
+    const remInstall = buildSeatRemediation(
+      { id: 'codebuddy', name: 'CodeBuddy' },
+      { type: 'acp', command: 'codebuddy', agentId: 'codebuddy' },
+      { ok: false, error: '未找到命令：codebuddy' },
+      { agentRegistry: registry, prerequisites: goodPrereq }
+    );
+    assert.equal(remInstall.kind, 'install_cli');
+    assert.equal(remInstall.npmPackage, '@tencent-ai/codebuddy-code');
+
+    const remLogin = buildSeatRemediation(
+      { id: 'codebuddy', name: 'CodeBuddy' },
+      { type: 'acp', command: 'codebuddy', agentId: 'codebuddy' },
+      { ok: false, error: 'Authentication required' },
+      { agentRegistry: registry, prerequisites: goodPrereq }
+    );
+    assert.equal(remLogin.kind, 'login');
+    assert.equal(remLogin.login.cmd, 'codebuddy');
+
+    const remKey = buildSeatRemediation(
+      { id: 'deepseek', name: 'DeepSeek' },
+      { type: 'openai-compat', baseUrl: 'https://api.siliconflow.cn/v1', apiKey: 'env:SILICONFLOW_API_KEY' },
+      { ok: false, error: '缺少环境变量 SILICONFLOW_API_KEY' },
+      { agentRegistry: registry, prerequisites: goodPrereq }
+    );
+    assert.equal(remKey.kind, 'set_api_key');
+    assert.equal(remKey.envKey, 'SILICONFLOW_API_KEY');
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
+  }
 });

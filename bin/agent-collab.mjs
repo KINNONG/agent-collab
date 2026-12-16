@@ -22,7 +22,7 @@ import {
   readJobState,
   saveJobState,
 } from '../runtime/room-store.mjs';
-import { loadProfilesRegistry, scanEnvironment } from '../runtime/scanner.mjs';
+import { buildSeatRemediation, loadAgentRegistry, loadProfilesRegistry, scanEnvironment } from '../runtime/scanner.mjs';
 import { buildSceneSystemPrompt, getScene, loadScenes } from '../runtime/scenes.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -161,6 +161,12 @@ async function cmdScan(flags, dataDir) {
     return;
   }
   console.log(`🔍 本机环境扫描（Node ${res.nodeVersion} · ${res.platform}）`);
+  if (!res.prerequisites.node.ok) {
+    console.log(`- ⚠️ Node.js 版本过低（需 >= ${res.prerequisites.node.minMajor}）：${res.prerequisites.node.install.note}`);
+  }
+  if (!res.prerequisites.npm.ok) {
+    console.log(`- ⚠️ 未检测到 npm：${res.prerequisites.npm.note}`);
+  }
   console.log(`- 主控建议：${hostNote}`);
   console.log(`\n已发现本机 Agent（${res.detectedAgents.length} 个）：`);
   if (!res.detectedAgents.length) {
@@ -170,13 +176,33 @@ async function cmdScan(flags, dataDir) {
       console.log(`  ✅ ${a.name} [${a.id}] (${a.driver}) -> ${a.executable}`);
     }
   }
+  if (res.companionHints.length > 0) {
+    console.log(`\n💡 发现已装桌面端但缺少配套命令行（补装即可直接复用现有额度）：`);
+    for (const h of res.companionHints) {
+      console.log(`  - ${h.agentName} [${h.agentId}]：${h.reason}`);
+      if (h.installRecipe?.command) {
+        console.log(`    安装命令：${h.installRecipe.command}`);
+        if (h.installRecipe.chinaMirrorCommand) {
+          console.log(`    国内镜像：${h.installRecipe.chinaMirrorCommand}`);
+        }
+      } else if (h.installRecipe?.docsUrl) {
+        console.log(`    官方指引：${h.installRecipe.docsUrl}`);
+      }
+      if (h.installRecipe?.login?.cmd) {
+        console.log(`    首次登录：${h.installRecipe.login.cmd}（${h.installRecipe.login.note}）`);
+      }
+    }
+  }
   console.log(`\n已配置 API Key（${res.detectedApiProviders.length} 个）：`);
   if (!res.detectedApiProviders.length) {
-    console.log('  （暂未检测到 API Key，推荐硅基流动 / DeepSeek / OpenRouter）');
+    console.log('  （暂未检测到 API Key，推荐硅基流动 / 火山方舟 / DeepSeek / OpenRouter）');
   } else {
     for (const p of res.detectedApiProviders) {
       console.log(`  🔑 ${p.label} [${p.id}] (${p.source})`);
     }
+  }
+  if (!res.detectedAgents.length && !res.detectedApiProviders.length) {
+    console.log(`\n🌱 小白零安装提示：${res.zeroInstallAlternative}`);
   }
 }
 
@@ -276,6 +302,8 @@ async function cmdDoctor(flags, dataDir) {
   const cfg = loadConfig(dataDir);
   const paths = getDataPaths(dataDir);
   const reg = await createDriverRegistry({ dataDir });
+  const agentRegistry = loadAgentRegistry();
+  const scanRes = scanEnvironment({ dataDir, agentRegistry });
   const browser = findLocalBrowser();
   const seats = [];
 
@@ -283,17 +311,22 @@ async function cmdDoctor(flags, dataDir) {
     const prov = cfg.providers[s.provider];
     const drv = prov ? reg.get(prov.type) : null;
     const h = drv?.health ? await drv.health(prov, { dataDir, probeNetwork: Boolean(flags['probe-network']) }) : { ok: false, error: '驱动未注册' };
-    seats.push({ id: s.id, name: s.name, roleTitle: s.roleTitle, provider: s.provider, type: prov?.type || 'unknown', ...h });
+    const remediation = h.ok
+      ? null
+      : buildSeatRemediation(s, prov, h, { agentRegistry, prerequisites: scanRes.prerequisites });
+    seats.push({ id: s.id, name: s.name, roleTitle: s.roleTitle, provider: s.provider, type: prov?.type || 'unknown', ...h, remediation });
   }
 
   const report = {
     nodeVersion: process.version,
     platform: process.platform,
+    prerequisites: scanRes.prerequisites,
     dataDir: paths.dataDir,
     configExists: fs.existsSync(paths.configPath),
     browser: browser || null,
     extensionsLoaded: reg.extensionHost.loaded,
     extensionErrors: reg.extensionHost.errors,
+    companionHints: scanRes.companionHints,
     seats,
   };
 
@@ -302,13 +335,38 @@ async function cmdDoctor(flags, dataDir) {
     return;
   }
   console.log('🩺 Agent Collab 体检报告');
-  console.log(`- Node: ${report.nodeVersion} (${report.platform})`);
+  console.log(`- Node: ${report.prerequisites.node.ok ? '✅' : '❌'} ${report.nodeVersion} (${report.platform}${report.prerequisites.node.ok ? '' : `，需 >= ${report.prerequisites.node.minMajor}`})`);
+  console.log(`- npm: ${report.prerequisites.npm.ok ? `✅ ${report.prerequisites.npm.executable}` : '⚠️ 未找到 npm（装本机 CLI 时需要）'}`);
   console.log(`- 数据目录: ${report.dataDir} (${report.configExists ? '已初始化' : '未初始化'})`);
   console.log(`- 长图浏览器: ${report.browser ? `✅ ${report.browser}` : '⚠️ 未找到 Chrome/Edge（不影响群聊，仅影响 PNG 导出）'}`);
   console.log(`- 外部扩展: ${report.extensionsLoaded.length ? report.extensionsLoaded.join(', ') : '无'}`);
   console.log(`\n席位健康检查（${seats.length} 个）：`);
+  if (!seats.length) {
+    console.log('  （尚未配置席位，请运行 `agent-collab init` 或对 AI 说“帮我初始化 Agent Collab”）');
+  }
   for (const s of seats) {
     console.log(`  ${s.ok ? '✅' : '❌'} ${s.name} [${s.id}] (${s.type}) — ${s.ok ? s.version : s.error}`);
+    if (!s.ok && s.remediation) {
+      console.log(`     🔧 修复建议：${s.remediation.summary}`);
+      if (s.remediation.chinaMirrorCommand) {
+        console.log(`     🇨🇳 国内加速：${s.remediation.chinaMirrorCommand}`);
+      }
+      if (s.remediation.login?.cmd) {
+        console.log(`     🔑 装后登录：${s.remediation.login.cmd}（${s.remediation.login.note}）`);
+      }
+      if (s.remediation.nodeTooOld && s.remediation.requiresNodeMajor) {
+        console.log(`     ⚠️ 该工具需要 Node.js >= ${s.remediation.requiresNodeMajor}（当前 ${report.nodeVersion}）`);
+      }
+    }
+  }
+  if (report.companionHints.length > 0) {
+    console.log('\n💡 发现本机已装桌面端但未装配套命令行（可选补装以复用现有额度）：');
+    for (const h of report.companionHints) {
+      console.log(`  - ${h.agentName} [${h.agentId}]：${h.reason}`);
+      if (h.installRecipe?.command) {
+        console.log(`    安装命令：${h.installRecipe.command}`);
+      }
+    }
   }
 }
 
@@ -326,7 +384,7 @@ function resolveRunPlan(flags, positionals, dataDir, prompt) {
   if (!seat) {
     throw new Error(
       scene.id === 'delegate'
-        ? '当前没有具备写权限的席位可承接 delegate 场景（纯 API 席位仅支持只读任务）。'
+        ? '当前没有具备写权限的席位可承接 delegate 场景（纯 API 席位仅支持只读任务）。如需外部 AI 直接改文件，请运行 agent-collab scan 查看可补装的本机命令行工具（如 CodeBuddy / DeepSeek Harness / Qwen Code / Codex）。'
         : `未找到可用席位（目标: ${targetArg || '未指定'}）。请先运行 agent-collab init。`
     );
   }
@@ -711,7 +769,7 @@ async function cmdExport(flags, dataDir) {
 }
 
 function printHelp() {
-  console.log(`agent-collab v0.2.0 — 多 AI 群聊协同室（零依赖 · 自动分岗 · ACP + 国产 API）
+  console.log(`agent-collab v0.2.1 — 多 AI 群聊协同室（零依赖 · 自动分岗 · 缺件引导 · ACP + 国产 API）
 
 常用命令：
   agent-collab scan                       1 秒扫描本机 Agent（ACP/CLI）与 API Key

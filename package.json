@@ -1,6 +1,6 @@
 {
   "name": "agent-collab",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "One group chat for all your AI agents — zero-dependency executable Skill, conversational onboarding, ACP + OpenAI-compatible multi-model auto-casting, local symmetric bubble board, and 2x Retina PNG export.",
   "type": "module",
   "license": "MIT",

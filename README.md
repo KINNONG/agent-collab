@@ -14,7 +14,7 @@
 ## 核心亮点
 
 - **零外部 npm 依赖**：纯 Node.js ≥ 20 原生运行，无需 `npm install`，国内网络秒装秒跑。
-- **对话式引导搭建（告别生硬配置）**：安装 Skill 后，你的 AI 会先在后台静默扫描你电脑里已装的工具，再通过 2–3 个自然聊天问题了解你的使用场景与常用模型，**量身定制分工方案**并征得确认后自动落盘。
+- **对话式引导 + 缺件自动补装闭环（小白零门槛）**：安装 Skill 后，AI 会静默体检本机环境与已装桌面软件；若缺 Node.js、或检测到装了 WorkBuddy 却缺 `codebuddy` 命令行，会用大白话征得同意后按官方命令（含国内 npm 镜像兜底）帮你补装并引导登录，全程不用自己手查报错。
 - **小白不用懂怎么分岗**：内置 [`registry/profiles.json`](registry/profiles.json) 模型能力画像库，自动给 DeepSeek / Kimi / Qwen / GLM / MiniMax / CodeBuddy / Codex / Claude / Gemini / Grok 分配合适岗位；哪怕只填 **1 个国内聚合 API Key**（如硅基流动 / 火山方舟 / OpenRouter），也能 1 分钟凑齐 **3 个跨厂商异构模型**进群开会。
 - **ACP + 纯 API + 原生 CLI 三轨驱动**：
   - **ACP（Agent Client Protocol）**：一套标准 stdio JSON-RPC 2.0 协议通吃 DeepSeek Harness、腾讯 CodeBuddy、Qwen Code、Kimi Code、MiniMax Code、OpenCode、Gemini CLI、Grok Build、Hermes；
@@ -32,15 +32,14 @@
 
 ### 方式 1：对话式智能引导搭建（最推荐小白 / 学员）
 
-1. 确保电脑已安装 **Node.js ≥ 20**（终端输入 `node -v` 可查看）。
-2. 把下面这句话直接发给你常用的 AI（Antigravity / Claude Code / Codex / DeepSeek Harness / CodeBuddy / Qoder / Trae / Cursor 均可）：
+1. 把下面这句话直接发给你常用的 AI（Antigravity / DeepSeek Harness / WorkBuddy / CodeBuddy / Qoder / Trae / Cursor / Claude Code / Codex 均可；即使还没装 Node.js 或缺少配套命令行，AI 也会自动发现并征得你同意后一步步帮你装好）：
 
 ```text
 帮我安装这个 skill：https://github.com/KINNONG/agent-collab
-装完之后按里面的对话式引导，先了解我平时主要干什么、常用哪些 AI，再帮我自动分配好角色并打开群聊板。
+装完之后按里面的对话式引导，先检查我电脑环境和已装 AI（缺啥问我同意后帮我补装），再了解我平时主要干什么，帮我自动分配好角色并打开群聊板。
 ```
 
-3. 回答 AI 教练的 2–3 个轻量问题，确认班底方案即可立刻开群协作。
+2. 回答 AI 教练的 2–3 个轻量问题，确认班底方案即可立刻开群协作。
 
 ### 方式 2：手动克隆 + 命令行体验
 
