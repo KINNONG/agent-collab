@@ -8,6 +8,7 @@ import { assignSceneSeat, buildAutoCastTeam } from '../runtime/caster.mjs';
 import { loadConfig, saveConfig } from '../runtime/config.mjs';
 import { loadLocalEnv, redactSecrets, saveLocalEnv } from '../runtime/paths.mjs';
 import { appendRoomEvent, readRoomEvents, saveJobState, readJobState } from '../runtime/room-store.mjs';
+import { generateTeamRules, RULES_END_MARKER, RULES_START_MARKER, upsertRulesIntoFile } from '../runtime/rules-gen.mjs';
 import { buildSceneSystemPrompt, loadScenes } from '../runtime/scenes.mjs';
 
 test('redactSecrets masks generic tokens, local .env secrets (including quotes/backslashes), and job/event metadata', () => {
@@ -40,11 +41,12 @@ test('redactSecrets masks generic tokens, local .env secrets (including quotes/b
   }
 });
 
-test('loadScenes loads all 5 built-in scenes with round-2 review split and user overrides', () => {
+test('loadScenes loads all 6 built-in scenes (including 06-copy) with round-2 review split and user overrides', () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-scenes-'));
   try {
     const scenes = loadScenes(tmp);
-    assert.equal(scenes.length, 5);
+    assert.equal(scenes.length, 6);
+    assert.ok(scenes.some((s) => s.id === 'copy'));
     const review = scenes.find((s) => s.id === 'review');
     assert.equal(review.maxRounds, 2);
     assert.ok(review.promptRound2.includes('轻量复核'));
@@ -53,12 +55,12 @@ test('loadScenes loads all 5 built-in scenes with round-2 review split and user 
     const userScenes = path.join(tmp, 'scenes');
     fs.mkdirSync(userScenes, { recursive: true });
     fs.writeFileSync(
-      path.join(userScenes, '06-copyedit.md'),
-      '---\nid: copyedit\nno: 6\nname: 爆款文案审校\naccess: read\n---\n检查标题网感与逻辑。',
+      path.join(userScenes, '07-copyedit.md'),
+      '---\nid: copyedit\nno: 7\nname: 爆款文案审校\naccess: read\n---\n检查标题网感与逻辑。',
       'utf8'
     );
     const merged = loadScenes(tmp);
-    assert.equal(merged.length, 6);
+    assert.equal(merged.length, 7);
     assert.equal(merged.find((s) => s.id === 'copyedit').isUserCustom, true);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -78,6 +80,46 @@ test('buildAutoCastTeam expands 1 aggregator key into 3 heterogeneous read-only 
   assert.equal(config.sceneDefaults.delegate, undefined);
   assert.ok(config.sceneDefaults.plan);
   assert.ok(config.sceneDefaults.advise);
+  assert.equal(config.sceneDefaults.copy, 'kimi');
+});
+
+test('generateTeamRules produces personalized 80/20 playbook and upsertRulesIntoFile updates idempotently', () => {
+  const { config } = buildAutoCastTeam({
+    scanResult: { detectedAgents: [], detectedApiProviders: [] },
+    apiSelections: [{ providerKey: 'siliconflow' }],
+    template: 'code',
+    userName: '队长',
+  });
+  const md = generateTeamRules(config);
+  assert.ok(md.includes('80% 单兵直干'));
+  assert.ok(md.includes('--scene copy'));
+  assert.ok(md.includes('--scene plan --blind'));
+  assert.ok(!md.includes('--scene delegate'), 'read-only API team must not emit delegate rule');
+
+  const cursorRule = generateTeamRules(config, { format: 'cursor' });
+  assert.ok(cursorRule.startsWith('---\ndescription:'));
+
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ac-rules-'));
+  try {
+    const target = path.join(tmp, 'AGENTS.md');
+    fs.writeFileSync(target, '# My Existing Rules\n\nKeep me intact.\n', 'utf8');
+    const r1 = upsertRulesIntoFile(target, md);
+    assert.equal(r1.updatedExistingBlock, false);
+    const firstContent = fs.readFileSync(target, 'utf8');
+    assert.ok(firstContent.includes('# My Existing Rules'));
+    assert.ok(firstContent.includes(RULES_START_MARKER));
+    assert.ok(firstContent.includes(RULES_END_MARKER));
+
+    // Re-running upsert replaces ONLY the managed block without duplicating it
+    const r2 = upsertRulesIntoFile(target, md.replace('队长', '新队长'));
+    assert.equal(r2.updatedExistingBlock, true);
+    const secondContent = fs.readFileSync(target, 'utf8');
+    assert.ok(secondContent.includes('Keep me intact.'));
+    assert.ok(secondContent.includes('新队长'));
+    assert.equal(secondContent.split(RULES_START_MARKER).length - 1, 1);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test('buildAutoCastTeam separates local and cloud trust boundaries and enforces exact ID match in cast (P0-6/P0-8 guard)', () => {

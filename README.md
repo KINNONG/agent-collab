@@ -6,7 +6,8 @@
 
 ![Agent Collab 群聊预览](docs/preview-board.png)
 
-> 👶 **纯新手 / 学员请直接看**：👉 [《Agent Collab 零基础使用手册》](docs/QUICKSTART.md)（3 分钟跑通 + 常见报错自查 + 常用口令速查）
+> 👶 **纯新手 / 学员请直接看**：👉 [《Agent Collab 零基础使用手册》](docs/QUICKSTART.md)（3 分钟跑通 + 常用口令 + 报错自查）
+> 🧠 **想吃透多 AI 分工心法**：👉 [《AI 团队管理学：为什么这么分工》](docs/METHODOLOGY.md)（80% 单兵防变慢铁律 + 6 大场景 + 员工手册自动生成）
 
 ---
 
@@ -66,7 +67,7 @@ node bin/agent-collab.mjs board
 
 ---
 
-## 5 大高频协作场景（可自由增改）
+## 6 大高频协作场景（可自由增改）
 
 全部内置于 [`registry/scenes/`](registry/scenes/)，也支持在 `~/.agent-collab/scenes/` 下放置自己的 `.md` 场景卡覆盖或扩充：
 
@@ -77,6 +78,7 @@ node bin/agent-collab.mjs board
 | **03 派活**（`delegate`） | 「把这个模块交给 Codex / CodeBuddy 来写」 | **写权限隔离**：仅写权限 CLI/ACP 席位可承接，主控验收 |
 | **04 审改动**（`review`） | 「让 DeepSeek / Codex 审一下刚才的改动」 | **2 轮硬熔断**：高/中/低分级，内置跨并发状态计数，防无限返工 |
 | **05 随便问**（`ask`） | 「问问另一个模型怎么看」 | **轻量破局**：卡壳时三句话点透方向 |
+| **06 审文案与交互**（`copy`） | 「让 Kimi 过一遍这个页面的按钮文案和交互」 | **去黑话砍啰嗦**：从真实小白视角把关文案、空状态与脚本 |
 
 ---
 
@@ -97,8 +99,9 @@ node bin/agent-collab.mjs board
 | :--- | :--- |
 | `agent-collab scan` | 1 秒扫描本机 ACP / CLI 工具与环境变量 API Key |
 | `agent-collab init` | 智能建群与自动分岗向导（支持 `--non-interactive --provider siliconflow --api-key ...`） |
-| `agent-collab roles` | 查看当前团队班底、分岗依据与场景默认映射 |
-| `agent-collab cast --scene review --seat deepseek` | 一句话换岗（精确席位 ID 优先） |
+| `agent-collab roles` | 查看当前团队班底、分岗依据与 6 张场景卡 |
+| `agent-collab rules [--append --out AGENTS.md]` | 按当前班底自动生成「AI 团队员工手册」规则段（支持 `AGENTS.md` / `CLAUDE.md` / `cursor`） |
+| `agent-collab cast --scene copy --seat kimi` | 一句话换岗（精确席位 ID 优先） |
 | `agent-collab doctor` | 一键体检（Node、席位健康、Chrome/Edge 探测、外部扩展） |
 | `agent-collab run [席位] --scene plan --blind --prompt-file task.txt` | 派发任务（支持 `--detach` 后台跑再用 `wait <jobId>` 取回，规避宿主超时） |
 | `agent-collab post --kind decision --text "拍板走方案 A"` | 将拍板结论或主控汇总同步进群聊板 |

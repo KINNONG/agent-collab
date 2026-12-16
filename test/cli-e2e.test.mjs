@@ -62,8 +62,16 @@ test('CLI end-to-end: init -> cast -> run (--detach & wait) -> post -> read -> s
     assert.equal(initJson.ok, true);
     assert.ok(initJson.config.seats.some((s) => s.id === 'deepseek'));
 
-    // 2. Role switch via cast
+    // 2. Role switch via cast + rules generation with idempotent --append
     await runCli(['cast', '--scene', 'review', '--seat', 'kimi'], env);
+    const rulesFile = path.join(tmp, 'AGENTS.md');
+    fs.writeFileSync(rulesFile, '# User Original Rule\n', 'utf8');
+    await runCli(['rules', '--append', '--out', rulesFile], env);
+    await runCli(['rules', '--append', '--out', rulesFile], env);
+    const rulesText = fs.readFileSync(rulesFile, 'utf8');
+    assert.ok(rulesText.includes('# User Original Rule'));
+    assert.ok(rulesText.includes('80% 单兵直干'));
+    assert.equal(rulesText.split('<!-- agent-collab:rules:start -->').length - 1, 1);
 
     // 3. Detached run with missing seat fails immediately instead of returning fake ok (P0-7 guard)
     let badDetachRejected = false;

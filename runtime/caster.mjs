@@ -1,7 +1,7 @@
 import { normalizeConfig } from './config.mjs';
 import { loadProfilesRegistry } from './scanner.mjs';
 
-const SCENE_IDS = ['plan', 'advise', 'delegate', 'review', 'ask'];
+const SCENE_IDS = ['plan', 'advise', 'delegate', 'review', 'copy', 'ask'];
 
 function scoreSeatForScene(seat, sceneId, modelProfiles) {
   const prof = modelProfiles[seat.profile] || modelProfiles.general;
@@ -75,7 +75,7 @@ export function buildAutoCastTeam({
       provider: providerId,
       model: '',
       profile: agent.profile || 'general',
-      scenes: agent.supportsWrite ? [...SCENE_IDS] : ['plan', 'advise', 'review', 'ask'],
+      scenes: agent.supportsWrite ? [...SCENE_IDS] : ['plan', 'advise', 'review', 'copy', 'ask'],
       permission: agent.supportsWrite ? 'write' : 'read-only',
       fallback: [],
       enabled: true,
@@ -120,7 +120,7 @@ export function buildAutoCastTeam({
           provider: providerId,
           model: member.model,
           profile: member.profile || 'general',
-          scenes: ['plan', 'advise', 'review', 'ask'],
+          scenes: ['plan', 'advise', 'review', 'copy', 'ask'],
           permission: 'read-only',
           fallback: [],
           enabled: true,
@@ -142,7 +142,7 @@ export function buildAutoCastTeam({
         provider: providerId,
         model: modelName,
         profile: profileKey,
-        scenes: ['plan', 'advise', 'review', 'ask'],
+        scenes: ['plan', 'advise', 'review', 'copy', 'ask'],
         permission: 'read-only',
         fallback: [],
         enabled: true,
@@ -172,7 +172,7 @@ export function buildAutoCastTeam({
         avatar: r.avatar,
         color: r.color,
         model: r.model,
-        scenes: ['plan', 'advise', 'review', 'ask'],
+        scenes: ['plan', 'advise', 'review', 'copy', 'ask'],
       });
     }
     singleModelNotice = `当前 3 个席位共用 ${base.name}（${base.model}），已按不同岗位拆开；再加 1 个 Kimi / Qwen 或聚合 Key 即可解锁真正跨模型异构碰撞。`;

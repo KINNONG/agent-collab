@@ -100,57 +100,57 @@
     "deepseek": {
       "label": "深度推理与挑刺强项",
       "reason": "深度推理和逻辑穿透力强，适合双盲方案、严厉审查与红队质疑",
-      "scores": { "plan": 95, "review": 94, "advise": 88, "delegate": 78, "ask": 88, "redteam": 93 }
+      "scores": { "plan": 95, "review": 94, "advise": 88, "delegate": 78, "ask": 88, "copy": 80, "redteam": 93 }
     },
     "kimi": {
       "label": "长文档理解与中文表达强项",
       "reason": "超长上下文且中文表达自然，适合读整库资料给顾问意见、审校文案与总结",
-      "scores": { "plan": 84, "review": 80, "advise": 95, "delegate": 76, "ask": 92, "redteam": 84 }
+      "scores": { "plan": 84, "review": 80, "advise": 95, "delegate": 76, "ask": 92, "copy": 96, "redteam": 84 }
     },
     "qwen": {
       "label": "代码实现与结构化执行强项",
       "reason": "代码生成、脚本重构与结构化输出稳定，适合接独立模块派活与第二审查",
-      "scores": { "plan": 82, "review": 88, "advise": 82, "delegate": 93, "ask": 85, "redteam": 80 }
+      "scores": { "plan": 82, "review": 88, "advise": 82, "delegate": 93, "ask": 85, "copy": 76, "redteam": 80 }
     },
     "glm": {
       "label": "中文工程与工具调用强项",
       "reason": "中文工程理解与工具调用稳定，适合模块落地与交叉核查",
-      "scores": { "plan": 80, "review": 85, "advise": 83, "delegate": 89, "ask": 84, "redteam": 79 }
+      "scores": { "plan": 80, "review": 85, "advise": 83, "delegate": 89, "ask": 84, "copy": 78, "redteam": 79 }
     },
     "minimax": {
       "label": "前端视觉与创意发散强项",
       "reason": "前端审美、交互创意和网感突出，适合做视觉原型、内容构思与脑暴",
-      "scores": { "plan": 85, "review": 74, "advise": 86, "delegate": 86, "ask": 90, "redteam": 82 }
+      "scores": { "plan": 85, "review": 74, "advise": 86, "delegate": 86, "ask": 90, "copy": 93, "redteam": 82 }
     },
     "codebuddy": {
       "label": "本地工程执行强项",
       "reason": "腾讯系本地代码读写与终端工具链稳定，适合接模块开发和工程改动",
-      "scores": { "plan": 82, "review": 86, "advise": 82, "delegate": 92, "ask": 82, "redteam": 78 }
+      "scores": { "plan": 82, "review": 86, "advise": 82, "delegate": 92, "ask": 82, "copy": 75, "redteam": 78 }
     },
     "claude": {
       "label": "架构设计、审美与深度规划强项",
       "reason": "系统设计与高审美前端综合极强，适合双盲方案、复杂重构和视觉落地",
-      "scores": { "plan": 98, "review": 90, "advise": 94, "delegate": 95, "ask": 92, "redteam": 88 }
+      "scores": { "plan": 98, "review": 90, "advise": 94, "delegate": 95, "ask": 92, "copy": 91, "redteam": 88 }
     },
     "codex": {
       "label": "重工程实现与严苛代码审查强项",
       "reason": "边界推理、复杂后端实现与代码审查极稳，适合独立硬核模块与 P0/P1 审查",
-      "scores": { "plan": 88, "review": 98, "advise": 88, "delegate": 98, "ask": 86, "redteam": 86 }
+      "scores": { "plan": 88, "review": 98, "advise": 88, "delegate": 98, "ask": 86, "copy": 68, "redteam": 86 }
     },
     "gemini": {
       "label": "广度探索、统筹与交互文案强项",
       "reason": "信息整合、多模态与文案表达强，适合统筹汇总、顾问查证和交互打磨",
-      "scores": { "plan": 92, "review": 84, "advise": 95, "delegate": 85, "ask": 95, "redteam": 85 }
+      "scores": { "plan": 92, "review": 84, "advise": 95, "delegate": 85, "ask": 95, "copy": 97, "redteam": 85 }
     },
     "grok": {
       "label": "实时情报与犀利反方红队强项",
       "reason": "观点直白不客气且自带实时信息视角，最适合反方挑刺和热点侦察",
-      "scores": { "plan": 80, "review": 78, "advise": 86, "delegate": 70, "ask": 92, "redteam": 98 }
+      "scores": { "plan": 80, "review": 78, "advise": 86, "delegate": 70, "ask": 92, "copy": 89, "redteam": 98 }
     },
     "general": {
       "label": "通用协作席位",
       "reason": "全能补位席位，可承担方案对比、顾问核查或常规派活",
-      "scores": { "plan": 80, "review": 80, "advise": 80, "delegate": 80, "ask": 80, "redteam": 80 }
+      "scores": { "plan": 80, "review": 80, "advise": 80, "delegate": 80, "ask": 80, "copy": 80, "redteam": 80 }
     }
   },
   "templates": {
@@ -162,6 +162,7 @@
         "review": "代码审查官",
         "delegate": "工程执行官",
         "advise": "技术顾问",
+        "copy": "文案交互顾问",
         "ask": "灵感参谋"
       }
     },
@@ -173,6 +174,7 @@
         "review": "毒舌审稿人",
         "delegate": "初稿执行官",
         "advise": "资料核查顾问",
+        "copy": "网感与标题顾问",
         "ask": "爆款参谋"
       }
     },
@@ -184,6 +186,7 @@
         "review": "反方质疑官",
         "delegate": "拆解执行官",
         "advise": "事实核查官",
+        "copy": "表达与汇报顾问",
         "ask": "跨界参谋"
       }
     }

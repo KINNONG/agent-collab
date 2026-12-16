@@ -11,6 +11,7 @@ import { findSeat, loadConfig, saveConfig } from '../runtime/config.mjs';
 import { createDriverRegistry, executeSeatWithFallback } from '../runtime/drivers/index.mjs';
 import { ensureDir, getDataPaths, redactSecrets, saveLocalEnv, writeTextAtomic } from '../runtime/paths.mjs';
 import { exportRoomPng, findLocalBrowser } from '../runtime/room-export.mjs';
+import { generateTeamRules, upsertRulesIntoFile } from '../runtime/rules-gen.mjs';
 import {
   appendRoomEvent,
   buildRoomDetail,
@@ -37,6 +38,7 @@ const BOOL_FLAGS = new Set([
   'probe-network',
   'reset-review',
   'force',
+  'append',
   'help',
   'h',
 ]);
@@ -709,13 +711,14 @@ async function cmdExport(flags, dataDir) {
 }
 
 function printHelp() {
-  console.log(`agent-collab v0.1.0 — 多 AI 群聊协同室（零依赖 · 自动分岗 · ACP + 国产 API）
+  console.log(`agent-collab v0.2.0 — 多 AI 群聊协同室（零依赖 · 自动分岗 · ACP + 国产 API）
 
 常用命令：
   agent-collab scan                       1 秒扫描本机 Agent（ACP/CLI）与 API Key
   agent-collab init                       智能建群与自动分岗向导（支持 1 个聚合 Key 秒凑 3 AI）
-  agent-collab roles                      查看当前团队班底、分岗依据与场景映射
-  agent-collab cast --scene S --seat ID   一句话换岗（如 --scene review --seat deepseek）
+  agent-collab roles                      查看当前团队班底、分岗依据与 6 张场景卡
+  agent-collab rules [--append --out F]   生成个性化 AGENTS.md / CLAUDE.md / Cursor 团队协作规则
+  agent-collab cast --scene S --seat ID   一句话换岗（如 --scene copy --seat kimi）
   agent-collab doctor                     一键体检（Node / 席位连通性 / 浏览器 / 扩展）
   agent-collab run [席位] --scene plan    派发协作任务（支持 --blind / --detach / --prompt-file）
   agent-collab wait <jobId>               获取 --detach 后台任务结果
@@ -754,6 +757,31 @@ export async function main(argv = process.argv.slice(2)) {
           for (const sc of scenes) {
             console.log(`  ${sc.no}. ${sc.name} [${sc.id}] — ${sc.when}`);
           }
+        }
+        break;
+      }
+      case 'rules': {
+        const cfg = loadConfig(dataDir);
+        const format = typeof flags.format === 'string' ? flags.format.toLowerCase() : 'agents';
+        const snippet = generateTeamRules(cfg, { format });
+        if (typeof flags.out === 'string') {
+          const outPath = path.resolve(flags.out);
+          if (flags.append) {
+            const res = upsertRulesIntoFile(outPath, snippet);
+            console.log(
+              flags.json
+                ? JSON.stringify({ ok: true, ...res }, null, 2)
+                : `✅ 已${res.updatedExistingBlock ? '更新' : '追加'} Agent Collab 团队规则至：${outPath}`
+            );
+          } else {
+            if (fs.existsSync(outPath) && !flags.force) {
+              throw new Error(`目标文件已存在（${outPath}）；若要安全合并请加 --append，若要覆盖请加 --force。`);
+            }
+            writeTextAtomic(outPath, snippet);
+            console.log(flags.json ? JSON.stringify({ ok: true, filePath: outPath }, null, 2) : `✅ 已写入团队规则：${outPath}`);
+          }
+        } else {
+          console.log(flags.json ? JSON.stringify({ ok: true, format, snippet }, null, 2) : snippet);
         }
         break;
       }

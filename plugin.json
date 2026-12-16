@@ -1,7 +1,7 @@
 {
   "name": "agent-collab",
   "displayName": "Agent Collab · 多 AI 群聊协同室",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "把你的所有 AI 拉进同一个群聊作战室：零依赖可执行 Skill、ACP 与国产大模型自动分岗、对称气泡群聊侧栏与 2× 高清长图导出。",
   "suggestedPrompts": [
     "运行 agent-collab scan 扫描我本机的 AI 工具与可用模型",
