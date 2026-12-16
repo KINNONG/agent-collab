@@ -1,0 +1,12 @@
+{
+  "name": "agent-collab",
+  "displayName": "Agent Collab · 多 AI 群聊协同室",
+  "version": "0.1.0",
+  "description": "把你的所有 AI 拉进同一个群聊作战室：零依赖可执行 Skill、ACP 与国产大模型自动分岗、对称气泡群聊侧栏与 2× 高清长图导出。",
+  "suggestedPrompts": [
+    "运行 agent-collab scan 扫描我本机的 AI 工具与可用模型",
+    "帮我初始化 Agent Collab 团队班底并打开群聊板",
+    "让 DeepSeek 和 Kimi 各自独立出一份方案，再把结论同步进群聊板",
+    "导出当前多 AI 群聊长图 PNG"
+  ]
+}

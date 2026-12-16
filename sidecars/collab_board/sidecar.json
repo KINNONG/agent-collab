@@ -1,0 +1,21 @@
+{
+  "command": "node",
+  "args": ["main.mjs"],
+  "restart_policy": "always",
+  "display_name": "Agent Collab 群聊板",
+  "description": "多 AI 对称气泡群聊看板与 2× 高清长图导出（自动融合 Antigravity /swarm）",
+  "has_web_ui": true,
+  "agent_permissions": {
+    "allows_user_interactions": false
+  },
+  "ui_config": {
+    "display_name": "Agent Collab 群聊板",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "Agent Collab 群聊板"
+      }
+    ]
+  }
+}

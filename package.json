@@ -1,0 +1,40 @@
+{
+  "name": "agent-collab",
+  "version": "0.1.0",
+  "description": "One group chat for all your AI agents — zero-dependency executable Skill, conversational onboarding, ACP + OpenAI-compatible multi-model auto-casting, local symmetric bubble board, and 2x Retina PNG export.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/KINNONG/agent-collab#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KINNONG/agent-collab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KINNONG/agent-collab/issues"
+  },
+  "bin": {
+    "agent-collab": "./bin/agent-collab.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "board": "node bin/agent-collab.mjs board",
+    "scan": "node bin/agent-collab.mjs scan",
+    "doctor": "node bin/agent-collab.mjs doctor"
+  },
+  "keywords": [
+    "ai-agent",
+    "multi-agent",
+    "acp",
+    "skill",
+    "deepseek",
+    "kimi",
+    "qwen",
+    "codebuddy",
+    "claude-code",
+    "codex",
+    "antigravity"
+  ]
+}

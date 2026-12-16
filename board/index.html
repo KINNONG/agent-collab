@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Agent Collab</title>
+  <link rel="stylesheet" href="/styles.css?v=0.1.0">
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="title-wrap">
+          <span class="live-dot" aria-hidden="true"></span>
+          <h1 class="title" id="room-title">Agent Collab</h1>
+        </div>
+        <div class="actions">
+          <select class="room-select" id="room-select" aria-label="切换协作房间"></select>
+          <button type="button" class="btn-export" id="btn-export">导出长图</button>
+        </div>
+      </div>
+
+      <div class="export-pop hidden" id="export-pop">
+        <div class="pop-row">
+          <span class="pop-label">内容范围</span>
+          <div class="seg" id="seg-preset">
+            <button type="button" data-val="promo" class="active">精简展示</button>
+            <button type="button" data-val="full">完整过程</button>
+          </div>
+        </div>
+        <div class="pop-row">
+          <span class="pop-label">导出配色</span>
+          <div class="seg" id="seg-theme">
+            <button type="button" data-val="dark" class="active">深色</button>
+            <button type="button" data-val="light">浅色</button>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" id="btn-do-export">生成 2× 高清长图 PNG</button>
+      </div>
+
+      <div class="seat-bar">
+        <div class="seats" id="seats"></div>
+        <div class="tabs hidden" id="tabs-wrap">
+          <button type="button" class="tab active" data-tab="feed">群聊 <span class="tab-count" id="count-feed">0</span></button>
+          <button type="button" class="tab" data-tab="swarm">/swarm <span class="tab-badge hidden" id="badge-swarm">LIVE</span></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="chat-canvas" id="chat-canvas">
+      <section class="notice hidden" id="notice-box"></section>
+      <section class="decisions hidden" id="decisions-box"></section>
+      <section class="chat-stream" id="timeline-box"></section>
+      <section class="running-stack hidden" id="running-box"></section>
+      <section class="chat-stream hidden" id="swarm-box"></section>
+    </main>
+
+    <div class="toast hidden" id="toast"></div>
+  </div>
+  <script src="/app.js?v=0.1.0"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "name": "agent_collab_board",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Antigravity sidecar wrapper pointing to ../../board/server.mjs"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "agent-collab",
+  "version": "0.1.0",
+  "description": "One group chat for all your AI agents — auto-cast roles for DeepSeek, Kimi, Qwen, GLM, CodeBuddy, Codex, Claude, Gemini via ACP & OpenAI-compatible APIs.",
+  "skills": "skills/",
+  "keywords": ["multi-agent", "acp", "group-chat", "deepseek", "kimi", "collab"]
+}

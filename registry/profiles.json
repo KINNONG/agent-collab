@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "apiProviders": {
+    "siliconflow": {
+      "label": "硅基流动 SiliconFlow（推荐：1 个 Key 调多家国产异构模型）",
+      "baseUrl": "https://api.siliconflow.cn/v1",
+      "envKey": "SILICONFLOW_API_KEY",
+      "multiModel": true,
+      "defaultTeam": [
+        { "id": "deepseek", "name": "DeepSeek", "profile": "deepseek", "model": "deepseek-ai/DeepSeek-R1", "color": "#5b8def", "avatar": "owl" },
+        { "id": "kimi", "name": "Kimi", "profile": "kimi", "model": "moonshotai/Kimi-K2-Instruct", "color": "#38bdf8", "avatar": "cat" },
+        { "id": "qwen", "name": "Qwen", "profile": "qwen", "model": "Qwen/Qwen3-235B-A22B", "color": "#7b6ef6", "avatar": "fox" }
+      ]
+    },
+    "openrouter": {
+      "label": "OpenRouter（1 个 Key 调全球多模型）",
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "envKey": "OPENROUTER_API_KEY",
+      "multiModel": true,
+      "defaultTeam": [
+        { "id": "deepseek", "name": "DeepSeek", "profile": "deepseek", "model": "deepseek/deepseek-r1", "color": "#5b8def", "avatar": "owl" },
+        { "id": "claude-api", "name": "Claude", "profile": "claude", "model": "anthropic/claude-sonnet-4", "color": "#e8a07a", "avatar": "owl" },
+        { "id": "qwen", "name": "Qwen", "profile": "qwen", "model": "qwen/qwen3-coder", "color": "#7b6ef6", "avatar": "fox" }
+      ]
+    },
+    "volcengine": {
+      "label": "火山方舟 Ark（1 个 Key 调豆包 / DeepSeek / Kimi）",
+      "baseUrl": "https://ark.cn-beijing.volces.com/api/v3",
+      "envKey": "ARK_API_KEY",
+      "multiModel": true,
+      "defaultTeam": [
+        { "id": "deepseek", "name": "DeepSeek", "profile": "deepseek", "model": "deepseek-r1-250528", "color": "#5b8def", "avatar": "owl" },
+        { "id": "doubao", "name": "豆包", "profile": "kimi", "model": "doubao-seed-1-6-250615", "color": "#38bdf8", "avatar": "cat" }
+      ]
+    },
+    "deepseek": {
+      "label": "DeepSeek 官方 API",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "envKey": "DEEPSEEK_API_KEY",
+      "multiModel": false,
+      "defaultModel": "deepseek-reasoner",
+      "chatModel": "deepseek-chat",
+      "profile": "deepseek",
+      "color": "#5b8def",
+      "avatar": "owl"
+    },
+    "moonshot": {
+      "label": "Kimi / Moonshot 官方 API",
+      "baseUrl": "https://api.moonshot.cn/v1",
+      "envKey": "MOONSHOT_API_KEY",
+      "multiModel": false,
+      "defaultModel": "kimi-k2-0711-preview",
+      "profile": "kimi",
+      "color": "#38bdf8",
+      "avatar": "cat"
+    },
+    "dashscope": {
+      "label": "阿里云百炼 DashScope（通义千问）",
+      "baseUrl": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "envKey": "DASHSCOPE_API_KEY",
+      "multiModel": false,
+      "defaultModel": "qwen3-coder-plus",
+      "profile": "qwen",
+      "color": "#7b6ef6",
+      "avatar": "fox"
+    },
+    "zhipu": {
+      "label": "智谱开放平台（GLM）",
+      "baseUrl": "https://open.bigmodel.cn/api/paas/v4",
+      "envKey": "ZHIPU_API_KEY",
+      "multiModel": false,
+      "defaultModel": "glm-4.5",
+      "profile": "glm",
+      "color": "#4f8df7",
+      "avatar": "bot"
+    },
+    "minimax": {
+      "label": "MiniMax 开放平台",
+      "baseUrl": "https://api.minimaxi.com/v1",
+      "envKey": "MINIMAX_API_KEY",
+      "multiModel": false,
+      "defaultModel": "MiniMax-M1",
+      "profile": "minimax",
+      "color": "#f472b6",
+      "avatar": "spark"
+    },
+    "ollama": {
+      "label": "Ollama 本机模型（零 API 费用）",
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "envKey": "OLLAMA_API_KEY",
+      "optionalKey": true,
+      "multiModel": false,
+      "defaultModel": "qwen2.5-coder:14b",
+      "profile": "qwen",
+      "color": "#94a3b8",
+      "avatar": "bot"
+    }
+  },
+  "modelProfiles": {
+    "deepseek": {
+      "label": "深度推理与挑刺强项",
+      "reason": "深度推理和逻辑穿透力强，适合双盲方案、严厉审查与红队质疑",
+      "scores": { "plan": 95, "review": 94, "advise": 88, "delegate": 78, "ask": 88, "redteam": 93 }
+    },
+    "kimi": {
+      "label": "长文档理解与中文表达强项",
+      "reason": "超长上下文且中文表达自然，适合读整库资料给顾问意见、审校文案与总结",
+      "scores": { "plan": 84, "review": 80, "advise": 95, "delegate": 76, "ask": 92, "redteam": 84 }
+    },
+    "qwen": {
+      "label": "代码实现与结构化执行强项",
+      "reason": "代码生成、脚本重构与结构化输出稳定，适合接独立模块派活与第二审查",
+      "scores": { "plan": 82, "review": 88, "advise": 82, "delegate": 93, "ask": 85, "redteam": 80 }
+    },
+    "glm": {
+      "label": "中文工程与工具调用强项",
+      "reason": "中文工程理解与工具调用稳定，适合模块落地与交叉核查",
+      "scores": { "plan": 80, "review": 85, "advise": 83, "delegate": 89, "ask": 84, "redteam": 79 }
+    },
+    "minimax": {
+      "label": "前端视觉与创意发散强项",
+      "reason": "前端审美、交互创意和网感突出，适合做视觉原型、内容构思与脑暴",
+      "scores": { "plan": 85, "review": 74, "advise": 86, "delegate": 86, "ask": 90, "redteam": 82 }
+    },
+    "codebuddy": {
+      "label": "本地工程执行强项",
+      "reason": "腾讯系本地代码读写与终端工具链稳定，适合接模块开发和工程改动",
+      "scores": { "plan": 82, "review": 86, "advise": 82, "delegate": 92, "ask": 82, "redteam": 78 }
+    },
+    "claude": {
+      "label": "架构设计、审美与深度规划强项",
+      "reason": "系统设计与高审美前端综合极强，适合双盲方案、复杂重构和视觉落地",
+      "scores": { "plan": 98, "review": 90, "advise": 94, "delegate": 95, "ask": 92, "redteam": 88 }
+    },
+    "codex": {
+      "label": "重工程实现与严苛代码审查强项",
+      "reason": "边界推理、复杂后端实现与代码审查极稳，适合独立硬核模块与 P0/P1 审查",
+      "scores": { "plan": 88, "review": 98, "advise": 88, "delegate": 98, "ask": 86, "redteam": 86 }
+    },
+    "gemini": {
+      "label": "广度探索、统筹与交互文案强项",
+      "reason": "信息整合、多模态与文案表达强，适合统筹汇总、顾问查证和交互打磨",
+      "scores": { "plan": 92, "review": 84, "advise": 95, "delegate": 85, "ask": 95, "redteam": 85 }
+    },
+    "grok": {
+      "label": "实时情报与犀利反方红队强项",
+      "reason": "观点直白不客气且自带实时信息视角，最适合反方挑刺和热点侦察",
+      "scores": { "plan": 80, "review": 78, "advise": 86, "delegate": 70, "ask": 92, "redteam": 98 }
+    },
+    "general": {
+      "label": "通用协作席位",
+      "reason": "全能补位席位，可承担方案对比、顾问核查或常规派活",
+      "scores": { "plan": 80, "review": 80, "advise": 80, "delegate": 80, "ask": 80, "redteam": 80 }
+    }
+  },
+  "templates": {
+    "code": {
+      "name": "写代码 / 做产品研发",
+      "description": "主控统筹 + 方案架构师 + 严厉审查官 + 工程执行官 + 顾问",
+      "roleTitles": {
+        "plan": "方案架构师",
+        "review": "代码审查官",
+        "delegate": "工程执行官",
+        "advise": "技术顾问",
+        "ask": "灵感参谋"
+      }
+    },
+    "content": {
+      "name": "写内容 / 自媒体 / 商业策划",
+      "description": "主控定调 + 选题方案官 + 毒舌审稿人 + 资料核查顾问 + 灵感参谋",
+      "roleTitles": {
+        "plan": "选题方案官",
+        "review": "毒舌审稿人",
+        "delegate": "初稿执行官",
+        "advise": "资料核查顾问",
+        "ask": "爆款参谋"
+      }
+    },
+    "research": {
+      "name": "调研 / 商业分析 / 决策参谋",
+      "description": "主控汇总 + 独立分析官 + 反方红队审查 + 长文资料顾问 + 自由讨论",
+      "roleTitles": {
+        "plan": "独立分析官",
+        "review": "反方质疑官",
+        "delegate": "拆解执行官",
+        "advise": "事实核查官",
+        "ask": "跨界参谋"
+      }
+    }
+  }
+}
